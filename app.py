@@ -153,15 +153,24 @@ def haversine_vec(lat1, lon1, lat2, lon2):
     a = np.sin(dlat/2)**2 + np.cos(lat1)*np.cos(lat2)*np.sin(dlon/2)**2
     return R * 2 * np.arctan2(np.sqrt(a), np.sqrt(1 - a))
 
+def ensure_dataset_exists():
+    """Auto-generate the dataset CSV if it doesn't exist (e.g. on Streamlit Cloud)."""
+    if not os.path.exists(DATA_FILE):
+        from generate_dataset import generate_dataset
+        df = generate_dataset()
+        df.to_csv(DATA_FILE, index=False)
+
 
 @st.cache_data(show_spinner=False)
 def load_raw_data():
+    ensure_dataset_exists()
     return pd.read_csv(DATA_FILE)
 
 
 @st.cache_resource(show_spinner=False)
 def train_all_models():
     """Load data, preprocess, train models, return everything needed."""
+    ensure_dataset_exists()
     df = pd.read_csv(DATA_FILE).copy()
 
     # Feature engineering
